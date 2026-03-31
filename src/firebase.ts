@@ -14,21 +14,27 @@ export const signInWithGoogle = async () => {
     const user = result.user;
     
     // Create user profile in Firestore if it doesn't exist
-    const userRef = doc(db, 'users', user.uid);
-    const userSnap = await getDoc(userRef);
-    
-    if (!userSnap.exists()) {
-      await setDoc(userRef, {
-        uid: user.uid,
-        email: user.email,
-        displayName: user.displayName,
-        photoURL: user.photoURL,
-        createdAt: new Date().toISOString(),
-      });
+    try {
+      const userRef = doc(db, 'users', user.uid);
+      const userSnap = await getDoc(userRef);
+      
+      if (!userSnap.exists()) {
+        await setDoc(userRef, {
+          uid: user.uid,
+          email: user.email || '',
+          displayName: user.displayName || '',
+          photoURL: user.photoURL || '',
+          createdAt: new Date().toISOString(),
+        });
+      }
+    } catch (fsError) {
+      console.error('Firestore profile creation failed:', fsError);
+      // We still return the user because they are authenticated
     }
+    
     return user;
   } catch (error) {
-    console.error('Error signing in with Google:', error);
+    console.error('Auth error signing in with Google:', error);
     throw error;
   }
 };

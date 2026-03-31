@@ -259,7 +259,8 @@ export default function App() {
         toast.error('Login cancelled. Please try again.');
         return;
       }
-      toast.error('Failed to sign in with Google');
+      console.error('Detailed Login Error:', error);
+      toast.error(`Failed to sign in: ${error.message || 'Unknown error'}`);
     } finally {
       setIsLoggingIn(false);
     }
