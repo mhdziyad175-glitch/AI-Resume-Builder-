@@ -146,6 +146,7 @@ export default function App() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [isGeneratingAI, setIsGeneratingAI] = useState(false);
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   const resumeRef = useRef<HTMLDivElement>(null);
   const handlePrint = useReactToPrint({
@@ -244,6 +245,26 @@ export default function App() {
     }
   };
 
+  const handleLogin = async () => {
+    if (isLoggingIn) return;
+    setIsLoggingIn(true);
+    try {
+      await signInWithGoogle();
+    } catch (error: any) {
+      if (error.code === 'auth/cancelled-popup-request') {
+        // Ignore this specific error as it's handled by disabling the button
+        return;
+      }
+      if (error.code === 'auth/popup-closed-by-user') {
+        toast.error('Login cancelled. Please try again.');
+        return;
+      }
+      toast.error('Failed to sign in with Google');
+    } finally {
+      setIsLoggingIn(false);
+    }
+  };
+
   // --- Page Renderers ---
 
   const renderAuth = () => (
@@ -294,7 +315,8 @@ export default function App() {
               <Button 
                 variant="outline" 
                 className="w-full py-4 text-lg bg-white dark:bg-slate-900"
-                onClick={() => signInWithGoogle()}
+                onClick={handleLogin}
+                isLoading={isLoggingIn}
               >
                 <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" className="w-6 h-6 mr-3" alt="Google" />
                 Continue with Google
