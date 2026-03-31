@@ -252,15 +252,22 @@ export default function App() {
       await signInWithGoogle();
     } catch (error: any) {
       if (error.code === 'auth/cancelled-popup-request') {
-        // Ignore this specific error as it's handled by disabling the button
         return;
       }
       if (error.code === 'auth/popup-closed-by-user') {
-        toast.error('Login cancelled. Please try again.');
+        toast.error('Login window closed. Please try again.');
+        return;
+      }
+      if (error.code === 'auth/popup-blocked') {
+        toast.error('Popup blocked! Please allow popups for this site to sign in.', { duration: 10000 });
+        return;
+      }
+      if (error.code === 'auth/unauthorized-domain') {
+        toast.error('Domain not authorized. Please wait 1-2 minutes for Firebase to authorize this preview URL.', { duration: 10000 });
         return;
       }
       console.error('Detailed Login Error:', error);
-      toast.error(`Failed to sign in: ${error.message || 'Unknown error'}`);
+      toast.error(`Failed to sign in: ${error.message || 'Unknown error'}`, { duration: 10000 });
     } finally {
       setIsLoggingIn(false);
     }
@@ -332,6 +339,15 @@ export default function App() {
             <p className="text-center text-sm text-slate-500">
               By continuing, you agree to our <a href="#" className="text-orange-500 hover:underline">Terms of Service</a> and <a href="#" className="text-orange-500 hover:underline">Privacy Policy</a>.
             </p>
+
+            <div className="pt-4 flex justify-center">
+              <button 
+                onClick={() => toast.info(`Debug: ${window.location.origin} | ${auth.config.authDomain}`, { duration: 10000 })}
+                className="text-[10px] text-slate-400 hover:text-slate-600 transition-colors"
+              >
+                Show Debug Info
+              </button>
+            </div>
           </GlassCard>
         </motion.div>
       </div>
